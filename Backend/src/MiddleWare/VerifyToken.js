@@ -11,7 +11,7 @@ export const verifyToken = async (req, res) => {
             });
         } else {
             const token = authHeader.split(" ")[1];
-            jwt.verify(token, process.env.secretKey, async (err, decoded) => {
+            jwt.verify(token, process.env.secretkey, async (err, decoded) => {
                 console.log("decoded", decoded);
                 if (err) {
                     if (err.message === "ExpiredTokenError") {
