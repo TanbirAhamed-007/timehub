@@ -5,7 +5,22 @@ export const CreateProduct = async (req, res) => {
         const imageurl = req.file.path;
         console.log("FILE:", req.file);
         const { title, description, price, brand, image } = req.body
-        const data = await ProductSchema.create({ title, description, price, brand, image: imageurl, adminid: req.userid })
+
+        const ExistingProduct = await ProductSchema.findOne({
+            title: title.trim(),
+            adminid: req.userid
+        }).collation({ locale: 'en', strength: 2 })
+
+
+        if (ExistingProduct) {
+            return res.status(409).json({
+                success: false,
+                message: "Product Title Is Already Exist"
+            })
+        }
+
+
+        const data = await ProductSchema.create({ title: title.trim(), description, price, brand, image: imageurl, adminid: req.userid })
 
         return res.status(201).json({
             success: true,
@@ -89,20 +104,41 @@ export const UpdateProduct = async (req, res) => {
     try {
         const { title, description, price, brand } = req.body
         const { id } = req.params
+
         const data = await ProductSchema.findOne({
             _id: id,
             adminid: req.userid
         })
+
         if (!data) {
             return res.status(404).json({
                 success: false,
                 message: "Product Not Found"
             })
         }
-        data.title = title
+
+        const ExistingProduct = await ProductSchema.findOne({
+            title: title.trim(),
+            adminid: req.userid,
+            _id: { $ne: id }
+        }).collation({ locale: "en", strength: 2 })
+
+        if (ExistingProduct) {
+            return res.status(409).json({
+                success: false,
+                message: "Product Title Is Already Exist"
+            })
+        }
+
+        data.title = title.trim()
         data.description = description
         data.price = price
         data.brand = brand
+
+        if (req.file) {
+            data.image = req.file.path
+        }
+
         await data.save()
 
         return res.status(200).json({

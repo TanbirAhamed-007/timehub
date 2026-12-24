@@ -22,6 +22,8 @@ const BuyNow = () => {
     const [pin, setpin] = useState("")
     const [landmark, setLandmark] = useState("")
 
+    const [errors, setErrors] = useState({})
+
     const buynowgetproduct = async () => {
         setloading(true)
         try {
@@ -46,11 +48,43 @@ const BuyNow = () => {
         buynowgetproduct()
     }, [])
 
-    if (loading) {
-        return <Loading />
-    }
-
     const confromorder = () => {
+        const newErrors = {}
+
+        if (!name.trim()) {
+            newErrors.name = "Full Name is required!"
+        }
+
+        if (!mobileNumber.trim()) {
+            newErrors.mobileNumber = "Mobile Number is required!"
+        }
+
+        if (!email.trim()) {
+            newErrors.email = "Email is required!"
+        }
+
+        if (!city.trim()) {
+            newErrors.city = "City is required!"
+        }
+
+        if (!pin.trim()) {
+            newErrors.pin = "PIN Code is required!"
+        }
+
+        if (!landmark.trim()) {
+            newErrors.landmark = "Landmark is required!"
+        }
+
+        if (!quantity || Number(quantity) < 1) {
+            newErrors.quantity = "Enter a valid quantity!"
+        }
+
+        setErrors(newErrors)
+
+        if (Object.keys(newErrors).length > 0) {
+            return
+        }
+
         const data = {
             name,
             mobilenumber: mobileNumber,
@@ -60,6 +94,7 @@ const BuyNow = () => {
             landmark,
             quantity
         }
+
         orderProduct(product._id, data)
 
         setname('')
@@ -68,7 +103,13 @@ const BuyNow = () => {
         setMobileNumber('')
         setcity('')
         setpin('')
+        setErrors({})
     }
+
+    if (loading) {
+        return <Loading />
+    }
+
     return (
         <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center px-4 py-8">
             <div className="w-full max-w-3xl bg-[#111111] border border-yellow-500/20 rounded-2xl shadow-2xl overflow-hidden">
@@ -88,7 +129,6 @@ const BuyNow = () => {
 
                 <div className="p-6 space-y-5 text-white">
                     <div className="flex items-center gap-4 bg-black/40 border border-yellow-500/20 p-3 rounded-xl">
-
                         <img
                             src={product.image}
                             className="w-16 h-16 object-cover rounded-lg border border-yellow-500/20"
@@ -108,27 +148,62 @@ const BuyNow = () => {
                         Delivery Details
                     </h3>
 
-                    <input value={name} onChange={(e) => setname(e.target.value)} placeholder="Full Name" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    <div>
+                        {errors.name && (
+                            <p className="text-red-500 text-xs mb-1">{errors.name}</p>
+                        )}
+                        <input value={name} onChange={(e) => setname(e.target.value)} placeholder="Full Name" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    </div>
 
-                    <input value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} placeholder="Mobile Number" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    <div>
+                        {errors.mobileNumber && (
+                            <p className="text-red-500 text-xs mb-1">{errors.mobileNumber}</p>
+                        )}
+                        <input value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} placeholder="Mobile Number" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    </div>
 
-                    <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    <div>
+                        {errors.email && (
+                            <p className="text-red-500 text-xs mb-1">{errors.email}</p>
+                        )}
+                        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    </div>
 
-                    <input value={city} onChange={(e) => setcity(e.target.value)} placeholder="City" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    <div>
+                        {errors.city && (
+                            <p className="text-red-500 text-xs mb-1">{errors.city}</p>
+                        )}
+                        <input value={city} onChange={(e) => setcity(e.target.value)} placeholder="City" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    </div>
 
-                    <input value={pin} onChange={(e) => setpin(e.target.value)} placeholder="PIN Code" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    <div>
+                        {errors.pin && (
+                            <p className="text-red-500 text-xs mb-1">{errors.pin}</p>
+                        )}
+                        <input value={pin} onChange={(e) => setpin(e.target.value)} placeholder="PIN Code" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    </div>
 
-                    <input value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Landmark" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    <div>
+                        {errors.landmark && (
+                            <p className="text-red-500 text-xs mb-1">{errors.landmark}</p>
+                        )}
+                        <input value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Landmark" className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white" />
+                    </div>
 
-                    <input
-                        type="number"
-                        value={quantity}
-                        onChange={(e) => setquantity(e.target.value)}
-                        placeholder="Quantity"
-                        className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white"
-                    />
+                    <div>
+                        {errors.quantity && (
+                            <p className="text-red-500 text-xs mb-1">{errors.quantity}</p>
+                        )}
+                        <input
+                            type="number"
+                            value={quantity}
+                            onChange={(e) => setquantity(e.target.value)}
+                            placeholder="Quantity"
+                            className="w-full bg-black border border-yellow-500/20 p-2 rounded text-sm text-white"
+                        />
+                    </div>
+
                     <div className="bg-black/40 border border-yellow-500/20 p-3 rounded-lg">
-
                         <h4 className="font-semibold text-yellow-400 mb-2">
                             Order Summary
                         </h4>
@@ -147,10 +222,9 @@ const BuyNow = () => {
                             <span>Total:</span>
                             <span>₹ {quantity * product.price}</span>
                         </div>
-
                     </div>
-                    <div className="bg-black/40 border border-yellow-500/20 p-3 rounded-lg">
 
+                    <div className="bg-black/40 border border-yellow-500/20 p-3 rounded-lg">
                         <h4 className="font-semibold text-yellow-400 mb-2">
                             Payment Method
                         </h4>
@@ -159,15 +233,14 @@ const BuyNow = () => {
                             <input type="radio" checked readOnly className="accent-yellow-500" />
                             Cash on Delivery (COD)
                         </label>
-
                     </div>
+
                     <button
                         onClick={confromorder}
                         className="w-full bg-yellow-500 text-black py-3 rounded-xl font-semibold hover:bg-yellow-400 transition"
                     >
                         Confirm Order
                     </button>
-
                 </div>
             </div>
         </div>

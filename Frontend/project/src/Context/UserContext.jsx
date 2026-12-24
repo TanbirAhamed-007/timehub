@@ -11,10 +11,12 @@ export const UserProvider = ({ children }) => {
 
     const [loginLoading, SetLoginLoading] = useState(false)
     const [logoutLoading, SetlogoutLoading] = useState(false)
+    const [createLoading, SetCreateLoading] = useState(false)
 
     const navigate = useNavigate()
 
     const SignUp = async (data) => {
+        SetCreateLoading(true)
         try {
             const response = await axios.post(
                 `${API_URL}/User/Create`,
@@ -22,7 +24,11 @@ export const UserProvider = ({ children }) => {
             )
             toast.success(response.data.message)
             toast.success("Token Send In Email")
-            navigate('/verify')
+            navigate('/verify', {
+                state: {
+                    userid: response.data.userid
+                }
+            })
         } catch (error) {
             console.log(error);
 
@@ -31,17 +37,15 @@ export const UserProvider = ({ children }) => {
             } else {
                 toast.error("Something Went Wrong")
             }
+        } finally {
+            SetCreateLoading(false)
         }
     }
 
-    const verifytoken = async (token) => {
+    const verifytoken = async (otp, userid) => {
         try {
-            const response = await axios.get(
-                `${API_URL}/User/verify`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
+            const response = await axios.post(
+                `${API_URL}/User/verify/${userid}`, { otp }
             )
             toast.success(response.data.message)
             navigate('/login')
@@ -53,6 +57,19 @@ export const UserProvider = ({ children }) => {
             } else {
                 toast.error("Something Went Wrong")
             }
+        }
+    }
+
+    const resendotp = async (userid) => {
+        try {
+            const accessToken = localStorage.getItem('accessToken')
+            const response = await axios.post(
+                `${API_URL}/User/resendotp/${userid}`,
+            )
+
+            toast.success(response.data.message)
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Something Went Wrong")
         }
     }
 
@@ -113,7 +130,7 @@ export const UserProvider = ({ children }) => {
         }
     }
     return (
-        <UserContext.Provider value={{ SignUp, LogIn, LogOut, verifytoken, loginLoading,logoutLoading }} >
+        <UserContext.Provider value={{ SignUp, LogIn, LogOut, verifytoken, resendotp, loginLoading, logoutLoading, createLoading }} >
             {children}
         </UserContext.Provider>
     )

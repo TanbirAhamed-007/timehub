@@ -11,7 +11,7 @@ ProductRoute.get("/AllProducts", hasToken, GetAllProduct)
 ProductRoute.get("/AdminProducts", hasToken, Admin, GetAdminProduct)
 ProductRoute.get("/SingleProduct/:id", hasToken, GetSingleProduct)
 ProductRoute.get("/totalproduct", hasToken, totalproductcount)
-ProductRoute.put("/updateProduct/:id", hasToken, Admin, UpdateProduct)
+ProductRoute.put("/updateProduct/:id", hasToken, Admin, upload.single("image"), UpdateProduct)
 ProductRoute.delete("/DeleteProduct/:id", hasToken, Admin, DeleteProduct)
 
 export default ProductRoute

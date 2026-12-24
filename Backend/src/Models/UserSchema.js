@@ -3,22 +3,28 @@ import mongoose from "mongoose";
 export const UserSchema = new mongoose.Schema({
     name: {
         type: String,
-        requred: true
+        required: true
     },
     email: {
         type: String,
-        requred: true,
+        required: true,
         unique: true
     },
     password: {
         type: String,
-        requred: true
+        required: true
     },
     role: {
         enum: ["user", "admin"],
         default: "user",
         type: String,
-        requred: true
+        required: true
+    },
+    otp: {
+        type: String,
+    },
+    otpExpire: {
+        type: Date
     },
     isslogin: {
         type: Boolean,

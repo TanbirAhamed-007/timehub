@@ -189,6 +189,7 @@ export const AdminUserProductsProvider = ({ children }) => {
             setUpdateItem(null);
 
         } catch (error) {
+            toast.error(error.response?.data?.message || "Product update failed")
             console.log(error);
         } finally {
             setloading(false)

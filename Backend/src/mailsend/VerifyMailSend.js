@@ -2,7 +2,7 @@
 import nodemailer from 'nodemailer'
 import dotenv from 'dotenv/config'
 
-export const mailsend = async (token, email) => {
+export const mailsend = async (otp, email) => {
     const transport = nodemailer.createTransport({
         service: "gmail",
         auth: {
@@ -22,17 +22,17 @@ export const mailsend = async (token, email) => {
         <h2 style="color: #333;">🔐 Account Verification</h2>
         
         <p style="color: #555; font-size: 16px;">
-            Use the code below to verify your account
+            Use the otp below to verify your account
         </p>
 
         <div style="margin: 25px 0;">
             <div style="background: #000; color: #fff; padding: 15px; font-size: 16px; border-radius: 8px; word-break: break-all;">
-                ${token}
+                ${otp}
             </div>
         </div>
 
         <p style="color: #888; font-size: 14px;">
-            This code will expire in 5 minutes.
+            This otp will expire in 5 minutes.
         </p>
 
         <hr style="margin: 25px 0;">

@@ -17,40 +17,90 @@ export const CreateUser = async (req, res) => {
             })
         }
 
-
         console.log("2. EMAIL CHECK DONE");
 
         const hashpass = await bcrypt.hash(password, 10)
 
         console.log("3. PASSWORD HASH DONE");
 
-        const data = await UserSchema.create({ name, email, password: hashpass, role })
+        // 6 digit OTP generate
+        const otp = Math.floor(100000 + Math.random() * 900000).toString()
 
-        console.log("4. USER CREATED");
-        console.log(`${email}`)
+        // OTP hash
+        const hashedOtp = await bcrypt.hash(otp, 10)
 
-        const token = jwt.sign({ id: data._id }, process.env.secretkey, {
-            expiresIn: '10min'
+        // 5 minute expiry
+        const otpExpire = new Date(Date.now() + 5 * 60 * 1000)
+
+        const data = await UserSchema.create({
+            name,
+            email,
+            password: hashpass,
+            role: "user",
+            otp: hashedOtp,
+            otpExpire
         })
-        data.token = token
-        data.save()
 
-        console.log("5. TOKEN SAVED");
-
-
-        await mailsend(token, email)
-
-        console.log("6. MAIL FUNCTION FINISHED");
+        await mailsend(otp, email)
 
         return res.status(201).json({
             success: true,
-            message: "User Created SuccessFully",
-            data: data
+            message: "User Created Successfully",
+            userid: data._id
         })
     } catch (error) {
         return res.status(500).json({
             success: false,
-            message: "User Not Created", error
+            message: "User Not Created",
+            error: error.message
+        })
+    }
+}
+
+export const ResendOtp = async (req, res) => {
+    try {
+        const { id } = req.params
+
+        const user = await UserSchema.findById(id)
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found!"
+            })
+        }
+
+        if (user.issverified) {
+            return res.status(400).json({
+                success: false,
+                message: "User already verified!"
+            })
+        }
+        if (user.otpExpire &&
+            user.otpExpire.getTime() - Date.now() > 4 * 60 * 1000) {
+            return res.status(429).json({
+                success: false,
+                message: "Please wait before resending OTP!"
+            })
+        }
+
+        const otp = Math.floor(100000 + Math.random() * 900000).toString()
+        const hashedOtp = await bcrypt.hash(otp, 10)
+
+        user.otp = hashedOtp
+        user.otpExpire = new Date(Date.now() + 5 * 60 * 1000)
+        const email = user.email
+        await user.save()
+        await mailsend(otp, email)
+
+        return res.status(200).json({
+            success: true,
+            message: "OTP sent successfully!"
+        })
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
         })
     }
 }

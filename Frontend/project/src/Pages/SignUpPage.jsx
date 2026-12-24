@@ -2,6 +2,7 @@ import React, { useContext, useState } from "react";
 import { UserContext } from "../Context/UserContext";
 import toast from "react-hot-toast";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import Loading from "./Loading";
 
 const SignUpPage = () => {
   const [name, setname] = useState("");
@@ -9,7 +10,7 @@ const SignUpPage = () => {
   const [password, setpassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const { SignUp } = useContext(UserContext);
+  const { SignUp, createLoading } = useContext(UserContext);
 
   const create = () => {
     if (!name.trim() || !email.trim() || !password.trim()) {
@@ -24,6 +25,10 @@ const SignUpPage = () => {
 
     SignUp(data);
   };
+
+  if (createLoading) {
+    return <Loading />
+  }
 
   return (
     <div className="min-h-screen w-full bg-black flex items-center justify-center px-4 py-20 sm:px-6 lg:px-8 relative">
